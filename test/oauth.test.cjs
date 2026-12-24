@@ -38,6 +38,14 @@ test('all declared classes load, all OAuth credentials use DCR, fixed resource a
 		const target=name.includes('DevRead')?'https://dev-app.eazybe.com/api/wa-agent/business-mcp':endpoint;
 		assert.equal(values.serverUrl,target);
 		assert.equal(values.resourceUrl,target);
+		assert.equal(values.authUrl,target+'-oauth/authorize');
+		assert.equal(values.accessTokenUrl,target+'-oauth/token');
+		for(const key of ['clientId','clientSecret','authQueryParameters']) {
+			const field=item.properties.find(p=>p.name===key);
+			assert.equal(field.type,'hidden');
+			assert.equal(field.default,'');
+			assert.ok(!field.required);
+		}
 		assert.equal(values.scope.includes('business:delete'),name.includes('Delete'));
 		assert.equal(values.scope.includes('business:write'),!name.includes('Read'));
 	}
