@@ -40,10 +40,12 @@
     "credentials": [
       "dist/credentials/EazybeNativeReadOAuth2Api.credentials.js",
       "dist/credentials/EazybeNativeWriteOAuth2Api.credentials.js",
-      "dist/credentials/EazybeNativeDeleteOAuth2Api.credentials.js"
+      "dist/credentials/EazybeNativeDeleteOAuth2Api.credentials.js",
+      "dist/credentials/EazybeNativeWebhookApi.credentials.js"
     ],
     "nodes": [
-      "dist/nodes/Eazybe/Eazybe.node.js"
+      "dist/nodes/Eazybe/Eazybe.node.js",
+      "dist/nodes/Eazybe/EazybeNativeTrigger.node.js"
     ]
   }
 }

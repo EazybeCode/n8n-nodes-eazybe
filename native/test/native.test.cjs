@@ -134,8 +134,9 @@ test("webhook parser isolates chats and drops headers and duplicate deliveries w
     run(p, [{ body: { "1@g.us": [{ ...m, Chatid: "2@g.us" }] } }]),
   );
 });
-test("all credentials use PKCE, trusted host and a read-only check", () => {
+test("OAuth credentials use PKCE, trusted host and a read-only check", () => {
   for (const path of require("../package.json").n8n.credentials) {
+    if (path.endsWith("WebhookApi.credentials.js")) continue;
     const C = Object.values(require("../" + path))[0];
     const c = new C();
     assert.equal(c.test.request.method, "GET");

@@ -14,9 +14,25 @@ Start with **Labels → List Business Labels**. For **Create Business Label**, c
 
 ## Receive events
 
-Use n8n's built-in **Webhook** trigger with POST and Header Auth. Configure a dedicated random secret in the Authorization header as Bearer followed by a space and the secret. Register the production HTTPS URL with the Eazybe webhook administrator. Preserve any existing organization destination through approved forwarding. Do not replace a shared endpoint. Restrict execution data retention since the trigger input can contain private messages and headers.
+1. Add **Eazybe Native Trigger**. Choose incoming messages, outgoing messages, any message, call recordings or all events. Enable **Groups Only** to restrict matches to group chats.
+2. Create an **Eazybe Native Webhook API** credential. Use a dedicated random token of 32 to 512 characters. Store just the token in n8n. The credential test checks its format locally.
+3. Choose **Listen for test event** and send a test POST with JSON and an Authorization header containing `Bearer <token>`. Use HTTPS outside localhost. The body is a map of chat IDs to arrays, for example
 
-Connect the trigger to **Eazybe → Webhook → Parse Events** with the original body field. The parser omits request headers and deduplicates identical records within a batch. Use eventKey for downstream deduplication across deliveries. This action does not register external webhooks. Live MCP session subscribe, unsubscribe and list subscriptions require a streaming client.
+```json
+{"12025550199@c.us":[{"MessageId":"test-1","Direction":"INCOMING","Message":"Hello"}]}
+```
+
+4. Publish the workflow. Ask the workspace administrator to configure Eazybe delivery to the production webhook URL with the same bearer token. Preserve existing destinations through approved forwarding. Activation and deactivation manage only the receiver in n8n. Remove the sender destination separately when retiring the workflow.
+
+Each matching item contains `event`, `chatId`, `eventKey` and `data`. Request headers are excluded. Identical records within one batch are deduplicated. Use `eventKey` for retries across deliveries and manage execution retention for private messages. A filtered batch can be accepted without running downstream steps.
+
+Existing workflows using the built-in Webhook node with Header Auth and **Eazybe → Webhook → Parse Events** can continue unchanged. Use one receiving path per destination to avoid duplicate executions. Live MCP subscriptions require a streaming client.
+
+## Staff and media
+
+Use **Get Workspace Staff Edit Context** with a joined staff ID from the same workspace. Check that the connected account is active and the target has one consistent membership. Use the returned edit version for preview. Never substitute a directory version.
+
+**List WhatsApp Media** returns records, including older files that may no longer exist in storage. Verify the exact ID with **Get WhatsApp Media** before using it. If storage returns HTTP 404, upload the original file again and select its new ID from the uploads source. Never substitute a similarly named file automatically.
 
 ## Development
 
