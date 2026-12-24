@@ -22,7 +22,7 @@ export class EazybeMcp implements INodeType {
 		properties: [
 			{ displayName: 'Access', name: 'access', type: 'options', default: 'Read', noDataExpression: true,
 				options: [{ name: 'Read Only', value: 'Read' }, { name: 'Read and Write', value: 'Write' },
-					{ name: 'Read, Write and Delete', value: 'Delete' }] },
+					{ name: 'Read, Write and Delete', value: 'Delete' }, { name: 'Eazybe Dev (Read Only)', value: 'DevRead' }] },
 			{ displayName: 'Operation', name: 'operation', type: 'options', noDataExpression: true, default: 'list',
 				options: [{ name: 'List Tools', value: 'list', action: 'List available tools' },
 					{ name: 'Get Tool Schema', value: 'describe', action: 'Get a tool schema' },
@@ -80,7 +80,7 @@ export class EazybeMcp implements INodeType {
 				if (tool.access !== 'read') {
 					const configured = this.getNode().parameters;
 					if (configured.approvedTool !== name || configured.tool !== name || configured.access !== level ||
-						level === 'Read' || (tool.access === 'delete' && level !== 'Delete') ||
+						(level !== 'Write' && level !== 'Delete') || (tool.access === 'delete' && level !== 'Delete') ||
 						this.getNodeParameter('approvedTool', i, '') !== name)
 						throw new SafeError('Select sufficient access and confirm the exact tool name before changing data.');
 					const props = tool.inputSchema.properties;

@@ -14,6 +14,8 @@ Existing Eazybe API workflows keep the same fields and operations. Set the organ
 
 ## OAuth
 
+For staging, select **Eazybe Dev (Read Only)** and create an **Eazybe Dev OAuth2 (Read Only)** credential. Approve only the intended Dev workspace. This option uses the fixed dev-app.eazybe.com endpoint for both OAuth discovery and MCP requests. Production credentials remain separate. Use a dedicated webhook token for staging.
+
 Use an n8n release supporting OAuth2 dynamic client registration, protected resource discovery and S256 PKCE. Your instance must advertise its correct public HTTPS callback URL. Keep TLS verification enabled.
 
 1. Connect Manual Trigger to Eazybe MCP. Choose **Read Only** and create the matching credential.

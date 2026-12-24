@@ -32,10 +32,12 @@ test('all declared classes load, all OAuth credentials use DCR, fixed resource a
 		if(!name.endsWith('OAuth2Api')) continue;
 		assert.deepEqual(item.extends,['oAuth2Api']);
 		const values=Object.fromEntries(item.properties.map(p=>[p.name,p.default]));
+		assert.equal(item.dynamicClientRegistration,true);
 		assert.equal(values.useDynamicClientRegistration,true);
 		assert.equal(values.grantType,'pkce');
-		assert.equal(values.serverUrl,endpoint);
-		assert.equal(values.resourceUrl,endpoint);
+		const target=name.includes('DevRead')?'https://dev-app.eazybe.com/api/wa-agent/business-mcp':endpoint;
+		assert.equal(values.serverUrl,target);
+		assert.equal(values.resourceUrl,target);
 		assert.equal(values.scope.includes('business:delete'),name.includes('Delete'));
 		assert.equal(values.scope.includes('business:write'),!name.includes('Read'));
 	}
@@ -113,4 +115,14 @@ test('preserves safe failure code without reflecting raw input',async()=>{
 	const [rows]=await h.run();
 	assert.match(rows[0].json.error,/invalid_arguments/);
 	assert.doesNotMatch(rows[0].json.error,/private details/);
+});
+test('Dev credential stays on staging for discovery and calls, and never writes', async()=>{
+ const h=harness({keep:true});
+ const [rows]=await h.run([{access:'DevRead'},{...change,access:'DevRead'}]);
+ assert.equal(h.calls.length,2);
+ for(const {auth,req} of h.calls){
+  assert.equal(auth,'eazybeDevReadOAuth2Api');
+  assert.equal(req.url,'https://dev-app.eazybe.com/api/wa-agent/business-mcp');
+ }
+ assert.ok(rows[1].json.error);
 });
