@@ -38,6 +38,9 @@ function property([name, kind, required, values]: Field): INodeProperties {
   return {
     name: key(name),
     displayName: title(name),
+    ...(name === "sender"
+      ? { description: "Use a connected phone number from List WhatsApp Senders. Select one explicitly for workspaces with multiple lines." }
+      : {}),
     type,
     required,
     default:
@@ -367,11 +370,16 @@ export class Eazybe implements INodeType {
       } catch (error) {
         const failure = error as { httpCode?: string; statusCode?: number };
         const status = Number(failure?.httpCode ?? failure?.statusCode);
+        const senderHint =
+          status === 400 && !body.sender &&
+          ["list_whatsapp_templates", "get_whatsapp_template", "preview_whatsapp_template"].includes(op)
+            ? ". For multiple lines, choose a connected phone number in Additional Fields under Sender."
+            : "";
         const message =
           "Eazybe " +
           title(op) +
           " failed" +
-          (status >= 400 && status < 600 ? " (HTTP " + status + ")" : "");
+          (status >= 400 && status < 600 ? " (HTTP " + status + ")" : "") + senderHint;
         if (!this.continueOnFail())
           throw new NodeOperationError(this.getNode(), message, {
             itemIndex: i,

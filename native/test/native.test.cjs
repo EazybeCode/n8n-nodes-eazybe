@@ -24,7 +24,7 @@ function run(params, items = [{}], failure = false) {
         assert.equal(request.headers["Content-Type"], "application/json");
         assert.equal(typeof request.body, "string");
         calls.push({ credential, ...request, body: JSON.parse(request.body) });
-        if (failure) throw new Error("private-value");
+        if (failure) throw Object.assign(new Error("private-value"), { httpCode: failure });
         return { result: { ok: true } };
       },
     },
@@ -145,4 +145,12 @@ test("all credentials use PKCE, trusted host and a read-only check", () => {
     );
     assert.equal(c.test.request.disableFollowRedirect, true);
   }
+});
+
+test("template sender guidance does not override a selected number", async () => {
+  const params = { operation: "list_whatsapp_templates", resource: "WhatsApp", access: "read" };
+  await assert.rejects(run(params, [{}], 400), /Additional Fields/);
+  await assert.rejects(run({ ...params, additionalFields: { input_sender: "12025550199" } }, [{}], 400),
+    e => !e.message.includes("Additional Fields") && !e.message.includes("private-value"));
+  assert.equal(calls[0].body.sender, "12025550199");
 });
