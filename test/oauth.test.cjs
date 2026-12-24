@@ -35,7 +35,7 @@ test('all declared classes load, all OAuth credentials use DCR, fixed resource a
 		assert.equal(item.dynamicClientRegistration,true);
 		assert.equal(values.useDynamicClientRegistration,true);
 		assert.equal(values.grantType,'pkce');
-		const target=name.includes('DevRead')?'https://dev-app.eazybe.com/api/wa-agent/business-mcp':endpoint;
+		const target=name.includes('Dev')?'https://dev-app.eazybe.com/api/wa-agent/business-mcp':endpoint;
 		assert.equal(values.serverUrl,target);
 		assert.equal(values.resourceUrl,target);
 		assert.equal(values.authUrl,target+'-oauth/authorize');
@@ -133,4 +133,17 @@ test('Dev credential stays on staging for discovery and calls, and never writes'
   assert.equal(req.url,'https://dev-app.eazybe.com/api/wa-agent/business-mcp');
  }
  assert.ok(rows[1].json.error);
+});
+test('Dev mutations require approval and stay on Dev',async()=>{
+ for(const tool of [write,remove]){
+  const action={...change,access:'DevDelete',tool:tool.name,approvedTool:tool.name};
+  const h=harness({keep:true});
+  const [rows]=await h.run([action,{...action,approvedTool:''}]);
+  assert.equal(h.calls.length,2);
+  assert.match(rows[1].json.error,/confirm/);
+  for(const {auth,req} of h.calls){
+   assert.equal(auth,'eazybeDevDeleteOAuth2Api');
+   assert.equal(req.url,'https://dev-app.eazybe.com/api/wa-agent/business-mcp');
+  }
+ }
 });

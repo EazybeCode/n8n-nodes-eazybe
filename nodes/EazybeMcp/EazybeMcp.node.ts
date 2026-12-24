@@ -22,7 +22,8 @@ export class EazybeMcp implements INodeType {
 		properties: [
 			{ displayName: 'Access', name: 'access', type: 'options', default: 'Read', noDataExpression: true,
 				options: [{ name: 'Read Only', value: 'Read' }, { name: 'Read and Write', value: 'Write' },
-					{ name: 'Read, Write and Delete', value: 'Delete' }, { name: 'Eazybe Dev (Read Only)', value: 'DevRead' }] },
+					{ name: 'Read, Write and Delete', value: 'Delete' }, { name: 'Eazybe Dev (Read Only)', value: 'DevRead' },
+					{ name: 'Eazybe Dev (Read, Write and Delete)', value: 'DevDelete' }] },
 			{ displayName: 'Operation', name: 'operation', type: 'options', noDataExpression: true, default: 'list',
 				options: [{ name: 'List Tools', value: 'list', action: 'List available tools' },
 					{ name: 'Get Tool Schema', value: 'describe', action: 'Get a tool schema' },
@@ -35,7 +36,7 @@ export class EazybeMcp implements INodeType {
 				displayOptions: { show: { operation: ['run'] } } },
 			{ displayName: 'Approved Tool Name', name: 'approvedTool', type: 'string', default: '', noDataExpression: true,
 				description: 'For changes, type the exact selected tool name after reviewing targets, charges and inputs. Use an upstream approval step for dynamic data.',
-				displayOptions: { show: { operation: ['run'], access: ['Write', 'Delete'] } } },
+				displayOptions: { show: { operation: ['run'], access: ['Write', 'Delete', 'DevDelete'] } } },
 		],
 	};
 
@@ -80,7 +81,7 @@ export class EazybeMcp implements INodeType {
 				if (tool.access !== 'read') {
 					const configured = this.getNode().parameters;
 					if (configured.approvedTool !== name || configured.tool !== name || configured.access !== level ||
-						(level !== 'Write' && level !== 'Delete') || (tool.access === 'delete' && level !== 'Delete') ||
+						(level !== 'DevDelete' && level !== 'Delete' && (level !== 'Write' || tool.access === 'delete')) ||
 						this.getNodeParameter('approvedTool', i, '') !== name)
 						throw new SafeError('Select sufficient access and confirm the exact tool name before changing data.');
 					const props = tool.inputSchema.properties;

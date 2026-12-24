@@ -39,6 +39,7 @@
       "dist/credentials/EazybeWriteOAuth2Api.credentials.js",
       "dist/credentials/EazybeDeleteOAuth2Api.credentials.js",
       "dist/credentials/EazybeDevReadOAuth2Api.credentials.js",
+      "dist/credentials/EazybeDevDeleteOAuth2Api.credentials.js",
       "dist/credentials/EazybeWebhookApi.credentials.js"
     ],
     "nodes": [

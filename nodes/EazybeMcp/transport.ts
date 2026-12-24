@@ -4,7 +4,7 @@ import { devEndpoint, endpoint } from '../../credentials/oauth';
 type Context = IExecuteFunctions | ILoadOptionsFunctions;
 export class SafeError extends Error {}
 export const object = (v: unknown): v is IDataObject => !!v && typeof v === 'object' && !Array.isArray(v);
-export const levels = ['Read', 'Write', 'Delete', 'DevRead'] as const;
+export const levels = ['Read', 'Write', 'Delete', 'DevRead', 'DevDelete'] as const;
 export function credential(level: unknown) {
 	if (!levels.some(x => x === level)) throw new SafeError('Invalid access level');
 	return 'eazybe' + level + 'OAuth2Api';
@@ -27,7 +27,7 @@ async function rpc(ctx: Context, auth: string, method: 'tools/list' | 'tools/cal
 	let response: unknown;
 	try {
 		response = await ctx.helpers.httpRequestWithAuthentication.call(ctx, auth, {
-			method: 'POST', url: auth === credential('DevRead') ? devEndpoint : endpoint, headers, body, json: true, disableFollowRedirect: true, timeout: 75000,
+			method: 'POST', url: auth === credential('DevRead') || auth === credential('DevDelete') ? devEndpoint : endpoint, headers, body, json: true, disableFollowRedirect: true, timeout: 75000,
 		});
 	} catch (error) {
 		const status = object(error) ? Number(error.httpCode ?? error.statusCode) : 0;

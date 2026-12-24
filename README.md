@@ -14,7 +14,7 @@ Existing Eazybe API workflows keep the same fields and operations. Set the organ
 
 ## OAuth
 
-For staging, select **Eazybe Dev (Read Only)** and create an **Eazybe Dev OAuth2 (Read Only)** credential. Approve only the intended Dev workspace. This option uses the fixed dev-app.eazybe.com endpoint for both OAuth discovery and MCP requests. Production credentials remain separate. Use a dedicated webhook token for staging.
+For staging, select **Eazybe Dev (Read Only)** and create an **Eazybe Dev OAuth2 (Read Only)** credential. Approve only the intended Dev workspace. This option uses the fixed dev-app.eazybe.com endpoint for both OAuth discovery and MCP requests. Production credentials remain separate. For disposable test records only, choose **Eazybe Dev (Read, Write and Delete)** with its own credential. The existing read-only credential cannot be upgraded by changing the dropdown. A proposal still requires owner approval in Eazybe before it changes data. Use a dedicated webhook token for staging.
 
 Use an n8n release supporting OAuth2 dynamic client registration, protected resource discovery and S256 PKCE. Your instance must advertise its correct public HTTPS callback URL. Keep TLS verification enabled.
 
