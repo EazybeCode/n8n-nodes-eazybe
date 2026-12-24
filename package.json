@@ -1,10 +1,10 @@
 {
   "name": "n8n-nodes-eazybe",
-  "version": "0.1.0",
-  "description": "Read Eazybe WhatsApp labels and workspace members in n8n",
+  "version": "0.2.0",
+  "description": "Eazybe workspace operations, OAuth MCP tools and authenticated WhatsApp webhooks for n8n",
   "scripts": {
     "build": "tsc -p .",
-    "test": "npm run build && node --test test/node.test.cjs"
+    "test": "npm run build && node --test test/*.test.cjs"
   },
   "repository": {
     "type": "git",
@@ -34,10 +34,16 @@
   "n8n": {
     "n8nNodesApiVersion": 1,
     "credentials": [
-      "dist/credentials/EazybeApi.credentials.js"
+      "dist/credentials/EazybeApi.credentials.js",
+      "dist/credentials/EazybeReadOAuth2Api.credentials.js",
+      "dist/credentials/EazybeWriteOAuth2Api.credentials.js",
+      "dist/credentials/EazybeDeleteOAuth2Api.credentials.js",
+      "dist/credentials/EazybeWebhookApi.credentials.js"
     ],
     "nodes": [
-      "dist/nodes/Eazybe/Eazybe.node.js"
+      "dist/nodes/Eazybe/Eazybe.node.js",
+      "dist/nodes/EazybeMcp/EazybeMcp.node.js",
+      "dist/nodes/EazybeTrigger/EazybeTrigger.node.js"
     ]
   }
 }
