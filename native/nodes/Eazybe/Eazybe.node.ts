@@ -9,6 +9,23 @@ import type {
 } from "n8n-workflow";
 import { catalog, type Field } from "./catalog";
 
+// Never copy upstream text, storage URLs or request headers into workflow errors.
+function readHint(op: string, status: number, result?: IDataObject) {
+  if (status !== 400 || !result) return "";
+  const upstream = String(result.upstream_http_status);
+  if (op === "get_whatsapp_media" && upstream === "404")
+    return ". Storage could not find this file. Select another verified file or upload it again.";
+  if (result.message === "The workspace account is inactive. Ask an administrator to verify account status." && upstream === "403")
+    return ". Ask an administrator to verify the connected account's active status.";
+  if (result.code === "number_read_rejected" && upstream === "403")
+    return ". Check workspace membership and virtual-number permissions.";
+  if (result.code === "staff_read_rejected" && upstream === "403")
+    return ". Check the connected account's workspace and staff permissions.";
+  if (result.code === "staff_read_rejected" && upstream === "409")
+    return ". Check the staff record and refresh its edit version.";
+  return "";
+}
+
 const title = (s: string) =>
   s
     .replace(/^arguments\./, "")
@@ -368,7 +385,11 @@ export class Eazybe implements INodeType {
           );
         output.push({ json, pairedItem: { item: i } });
       } catch (error) {
-        const failure = error as { httpCode?: string; statusCode?: number };
+        const failure = error as {
+          httpCode?: string;
+          statusCode?: number;
+          response?: { data?: { result?: IDataObject } };
+        };
         const status = Number(failure?.httpCode ?? failure?.statusCode);
         const senderHint =
           status === 400 && !body.sender &&
@@ -379,7 +400,7 @@ export class Eazybe implements INodeType {
           "Eazybe " +
           title(op) +
           " failed" +
-          (status >= 400 && status < 600 ? " (HTTP " + status + ")" : "") + senderHint;
+          (status >= 400 && status < 600 ? " (HTTP " + status + ")" : "") + senderHint + readHint(op, status, failure?.response?.data?.result);
         if (!this.continueOnFail())
           throw new NodeOperationError(this.getNode(), message, {
             itemIndex: i,

@@ -24,7 +24,7 @@ function run(params, items = [{}], failure = false) {
         assert.equal(request.headers["Content-Type"], "application/json");
         assert.equal(typeof request.body, "string");
         calls.push({ credential, ...request, body: JSON.parse(request.body) });
-        if (failure) throw Object.assign(new Error("private-value"), { httpCode: failure });
+        if (failure) throw Object.assign(new Error("private-value"), typeof failure === "object" ? failure : { httpCode: failure });
         return { result: { ok: true } };
       },
     },
@@ -153,4 +153,17 @@ test("template sender guidance does not override a selected number", async () =>
   await assert.rejects(run({ ...params, additionalFields: { input_sender: "12025550199" } }, [{}], 400),
     e => !e.message.includes("Additional Fields") && !e.message.includes("private-value"));
   assert.equal(calls[0].body.sender, "12025550199");
+});
+
+test("native read guidance never copies private upstream messages", async () => {
+  for (const [operation, code, upstream_http_status, hint] of [
+    ["list_virtual_numbers", "number_read_rejected", 403, "virtual-number permissions"],
+    ["get_workspace_staff_edit_context", "staff_read_rejected", "403", "staff permissions"],
+    ["get_whatsapp_media", "source_unavailable", 404, "upload it again"],
+  ]) {
+    const result = { code, upstream_http_status, message: "private-value" };
+    const params = { operation, resource: catalog[operation][0], access: "read", input_media_id: "1", input_staff_id: "2" };
+    await assert.rejects(run(params, [{}], { httpCode: 400, response: { data: { result } } }),
+      e => e.message.includes(hint) && !e.message.includes("private-value"));
+  }
 });
