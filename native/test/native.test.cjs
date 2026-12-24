@@ -21,7 +21,9 @@ function run(params, items = [{}], failure = false) {
     continueOnFail: () => false,
     helpers: {
       httpRequestWithAuthentication: async (credential, request) => {
-        calls.push({ credential, ...request });
+        assert.equal(request.headers["Content-Type"], "application/json");
+        assert.equal(typeof request.body, "string");
+        calls.push({ credential, ...request, body: JSON.parse(request.body) });
         if (failure) throw new Error("private-value");
         return { result: { ok: true } };
       },

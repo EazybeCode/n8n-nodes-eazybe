@@ -346,7 +346,8 @@ export class Eazybe implements INodeType {
             url:
               "https://app.eazybe.com/api/wa-agent/api/v2/automation/actions/" +
               op.replaceAll("_", "-"),
-            body,
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body),
             timeout: 75000,
             json: true,
             disableFollowRedirect: true,
@@ -364,7 +365,8 @@ export class Eazybe implements INodeType {
           );
         output.push({ json, pairedItem: { item: i } });
       } catch (error) {
-        const status = Number((error as { statusCode?: number })?.statusCode);
+        const failure = error as { httpCode?: string; statusCode?: number };
+        const status = Number(failure?.httpCode ?? failure?.statusCode);
         const message =
           "Eazybe " +
           title(op) +
