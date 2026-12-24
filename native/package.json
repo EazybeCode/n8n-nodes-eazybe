@@ -1,0 +1,49 @@
+{
+  "name": "n8n-nodes-eazybe-native",
+  "version": "0.1.0",
+  "description": "Automate Eazybe business workflows using the Eazybe REST API",
+  "scripts": {
+    "build": "tsc -p . && node scripts/icons.cjs",
+    "test": "npm run build && node --test test/*.test.cjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/EazybeCode/n8n-nodes-eazybe.git",
+    "directory": "native"
+  },
+  "keywords": [
+    "n8n-community-node-package"
+  ],
+  "author": {
+    "name": "Eazybe",
+    "email": "marketing@eazybe.com"
+  },
+  "license": "UNLICENSED",
+  "bugs": {
+    "url": "https://github.com/EazybeCode/n8n-nodes-eazybe/issues"
+  },
+  "homepage": "https://github.com/EazybeCode/n8n-nodes-eazybe#readme",
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "n8n-workflow": "^3.7.3",
+    "typescript": "^5.9.3"
+  },
+  "private": true,
+  "files": [
+    "dist"
+  ],
+  "peerDependencies": {
+    "n8n-workflow": "*"
+  },
+  "n8n": {
+    "n8nNodesApiVersion": 1,
+    "credentials": [
+      "dist/credentials/EazybeNativeReadOAuth2Api.credentials.js",
+      "dist/credentials/EazybeNativeWriteOAuth2Api.credentials.js",
+      "dist/credentials/EazybeNativeDeleteOAuth2Api.credentials.js"
+    ],
+    "nodes": [
+      "dist/nodes/Eazybe/Eazybe.node.js"
+    ]
+  }
+}

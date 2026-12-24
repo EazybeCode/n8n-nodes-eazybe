@@ -1,0 +1,52 @@
+name: Native Eazybe validation and release
+on:
+  pull_request:
+    paths: ['native/**', '.github/workflows/native.yml']
+  workflow_dispatch:
+    inputs:
+      release:
+        type: boolean
+        default: false
+        description: Publish approved version from a protected native-v tag
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: native
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts
+      - run: npm audit --audit-level=high
+      - run: npm test
+      - run: npm pack --dry-run
+      - run: npx --yes @n8n/scan-community-package@1.9.0 .
+  publish:
+    needs: check
+    if: inputs.release && startsWith(github.ref, 'refs/tags/native-v')
+    environment: npm-release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        working-directory: native
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node -e "const p=require('./package.json'); if(p.private || p.license!=='MIT' || process.env.GITHUB_REF_NAME!=='native-v'+p.version || !require('node:fs').existsSync('LICENSE')) process.exit(1)"
+      - run: npm ci --ignore-scripts
+      - run: npm run build
+      - run: npm publish --access public --provenance --ignore-scripts
